@@ -58,9 +58,18 @@ if (question !== "") {
       break;
     }
 
+    const turnStart = messages.length;
     messages.push({ role: "user", content: input });
-    const answer = await runAgent(messages, tools);
-    console.log("\nAgent: " + answer + "\n");
+
+    try {
+      const answer = await runAgent(messages, tools);
+      console.log("\nAgent: " + answer + "\n");
+    } catch (error) {
+      // Remove any messages added during the failed turn so history stays clean.
+      messages.length = turnStart;
+      const message = error instanceof Error ? error.message : String(error);
+      console.log("\nError: " + message + " (please try again)\n");
+    }
 
     if (isInteractive) {
       chat.prompt();
